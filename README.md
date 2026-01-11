@@ -7,6 +7,8 @@
 
 Complete implementation and reproduction of **"Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free"** (Qiu et al., 2025).
 
+Checkout my Medium article on the topic : https://medium.com/@tarunbevara10/breaking-the-transformer-bottleneck-gating-for-scaled-non-linearity-and-attention-sink-free-llms-4c1ba88dac1c
+
 ## 🎯 Project Overview
 
 This repository contains a full PyTorch implementation of gated attention mechanisms for transformer language models, successfully reproducing the key findings from the original paper on consumer hardware (RTX 4060 8GB).
@@ -52,18 +54,66 @@ This repository contains a full PyTorch implementation of gated attention mechan
 
 **Interpretation**: Gating mechanism actively filters information (not passing everything at 1.0), with nearly half of scores below 0.5, demonstrating effective selective modulation.
 
-### Visualizations
+## 📈 Visual Results
 
-![Attention Sink Comparison](comparison_results/comparison.png)
-*Left: Attention sink patterns. Right: Massive activation patterns. Orange (gated) shows improved control over baseline (blue).*
+### Attention Sink Comparison
 
-![Gating Scores](comparison_results/gated_gating_scores.png)
-*Layer-wise gating score progression showing increased gating in deeper layers.*
+<p align="center">
+  <img src="comparison_results/comparison.png" alt="Attention Sink and Massive Activation Comparison" width="100%">
+</p>
+
+**Left Chart**: Attention sink patterns across layers. The gated model (orange) shows more stable attention distribution compared to baseline (blue), particularly in layer 3 where baseline shows a pronounced spike.
+
+**Right Chart**: Massive activation patterns. The gated model (orange) maintains lower maximum activations throughout all layers, demonstrating better activation control.
+
+### Individual Model Analysis
+
+#### Baseline Model (No Gating)
+
+<p align="center">
+  <img src="comparison_results/baseline_attention_sink.png" alt="Baseline Attention Sink" width="80%">
+</p>
+
+**Baseline attention sink**: Mean 14.0% attention to first token, with peaks reaching 15.7% in layer 3. This demonstrates the classic attention sink phenomenon.
+
+<p align="center">
+  <img src="comparison_results/baseline_massive_activations.png" alt="Baseline Massive Activations" width="80%">
+</p>
+
+**Baseline massive activations**: Maximum activation value of 15.8, with exponential growth in deeper layers (mean: 7.1). This pattern can lead to training instability.
+
+#### Gated Model (G1 Position)
+
+<p align="center">
+  <img src="comparison_results/gated_attention_sink.png" alt="Gated Attention Sink" width="80%">
+</p>
+
+**Gated attention sink**: Mean 13.6% attention to first token, more evenly distributed across layers. Notable reduction in layer 4 (11.9% vs baseline's potential spike).
+
+<p align="center">
+  <img src="comparison_results/gated_massive_activations.png" alt="Gated Massive Activations" width="80%">
+</p>
+
+**Gated massive activations**: Maximum activation of 15.3 (3.2% lower), with controlled growth (mean: 5.8, **18% reduction**). This contributes to improved training stability.
+
+### Gating Score Distribution
+
+<p align="center">
+  <img src="comparison_results/gated_gating_scores.png" alt="Gating Score Analysis" width="80%">
+</p>
+
+**Top**: Layer-wise mean gating scores showing increasing trend from early layers (~0.50) to later layers (~0.59). This indicates adaptive gating behavior where early layers are more selective.
+
+**Bottom**: Overall statistics showing:
+- Mean gating score of 0.526 (moderate filtering)
+- 46.9% of scores below 0.5 (substantial sparsity)
+- Only 2.0% below 0.1 (avoiding complete suppression)
+
+This distribution demonstrates that the gating mechanism learns meaningful sparsity patterns without explicit sparsity constraints.
 
 ## 🚀 Quick Start
 
 ### Installation
-
 ```bash
 # Clone repository
 git clone https://github.com/yourusername/gated-attention.git
@@ -84,7 +134,6 @@ pip install transformers==4.36.0 datasets==2.16.0 accelerate==0.25.0 \
 ```
 
 ### Training
-
 ```bash
 # Create dummy data (or prepare your own)
 python create_dummy_data.py
@@ -97,7 +146,6 @@ python train.py --config configs/baseline.json
 ```
 
 ### Analysis
-
 ```bash
 # Create test data
 python -c "import json; texts = ['The quick brown fox jumps over the lazy dog.' for _ in range(100)]; f = open('data/test.jsonl', 'w'); [f.write(json.dumps({'text': text}) + '\n') for text in texts]; f.close()"
@@ -111,7 +159,6 @@ python analyze_gating.py \
 ```
 
 ## 📁 Project Structure
-
 ```
 gated-attention/
 ├── gated_attention_model.py    # Core gated attention implementation
@@ -134,7 +181,6 @@ gated-attention/
 ## 🔧 Configuration
 
 ### RTX 4060 Optimized Config
-
 ```json
 {
   "model": {
@@ -251,7 +297,6 @@ gated-attention/
 ## 📝 Citation
 
 If you use this code in your research, please cite both the original paper and this implementation:
-
 ```bibtex
 @article{qiu2025gated,
   title={Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free},
